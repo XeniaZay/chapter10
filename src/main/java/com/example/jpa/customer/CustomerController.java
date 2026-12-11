@@ -2,30 +2,45 @@ package com.example.jpa.customer;
 
 import com.example.jpa.customer.dto.CreateCustomerRequest;
 import com.example.jpa.customer.dto.CustomerResponse;
-import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/customers")
-class CustomerController {
+public class CustomerController {
+
     private final CustomerService service;
 
-    CustomerController(CustomerService service) {
+    public CustomerController(CustomerService service) {
         this.service = service;
     }
 
     @PostMapping
-    CustomerResponse create(@RequestBody @Valid CreateCustomerRequest request) {
-        return service.create(request);
+    public ResponseEntity<CustomerResponse> create(@RequestBody CreateCustomerRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
     }
 
     @GetMapping("/{id}")
-    CustomerResponse get(@PathVariable Long id) {
-        return service.get(id);
+    public CustomerResponse getById(@PathVariable Long id) {
+        return service.getById(id);
     }
 
-    @GetMapping("/by-email")
-    CustomerResponse getByEmail(@RequestParam String email) {
-        return service.getByEmail(email);
+    @GetMapping
+    public List<CustomerResponse> getAll() {
+        return service.getAll();
+    }
+
+    @PatchMapping("/{id}")
+    public CustomerResponse rename(@PathVariable Long id, @RequestBody String newName) {
+        return service.rename(id, newName);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }

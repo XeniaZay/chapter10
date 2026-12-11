@@ -8,21 +8,30 @@ import java.util.List;
 @Entity
 @Table(name = "authors")
 public class Author {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, length = 100)
     private String name;
-    @OneToMany(mappedBy = "author", cascade = CascadeType.ALL, orphanRemoval = true)
+
+    @OneToMany(mappedBy = "author", fetch = FetchType.LAZY)
     private List<Book> books = new ArrayList<>();
 
-    public void addBook(Book b) {
-        books.add(b); b.setAuthor(this);
-    }
+    protected Author() {}
 
-    public String getName(){
-        return name;
-    }
-
-    public void setName(String name){
+    public Author(String name) {
         this.name = name;
     }
+
+    // вспомогательный метод — поддерживает ОБЕ стороны связи
+    public void addBook(Book book) {
+        books.add(book);
+        book.setAuthor(this);
+    }
+
+    public Long getId() { return id; }
+    public String getName() { return name; }
+    public List<Book> getBooks() { return books; }
 }

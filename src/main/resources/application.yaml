@@ -1,22 +1,12 @@
 spring:
-  application:
-    name: chapter10
   datasource:
-    url: jdbc:postgresql://localhost:5432/jpa_demo
-    username: postgres
-    password: postgres
-    driver-class-name: org.postgresql.Driver
-
+    url: jdbc:postgresql://localhost:5432/chapter10
+    username: app
+    password: app
   jpa:
     hibernate:
-      ddl-auto: validate
-    properties:
-      hibernate:
-        format_sql: true
-    show-sql: true
-
-  flyway:
-    enabled: true              # миграции
+      ddl-auto: update   # только для dev! в проде — Flyway (раздел 11)
+    open-in-view: false
 
 logging:
   level:

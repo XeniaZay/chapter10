@@ -18,6 +18,7 @@
 - [Тестирование](#тестирование)
 - [Топ-10 правил](#топ-10-правил)
 - [Частые ошибки](#частые-ошибки)
+- 
 
 ---
 
@@ -503,6 +504,131 @@ class UserRepositoryTest {
 | Удаление чужих данных | `CascadeType.ALL` на `@ManyToMany` | Управлять связями вручную |
 | Сломанный порядок страниц | Нестабильная сортировка | Добавить `id` в `Sort` |
 | Данные теряются в проде | `ddl-auto=update` | Миграции Flyway/Liquibase |
+
+---
+
+## Просмотр базы данных PostgreSQL через командную строку (psql в Docker)
+
+### Подключение
+
+Контейнер с Postgres должен быть запущен (проверка: `docker ps`, статус `Up`).
+
+Подключаемся к psql **внутри контейнера**:
+
+```bash
+docker exec -it chapter10-db psql -U app -d chapter10
+```
+
+Где:
+- `chapter10-db` — имя контейнера;
+- `-U app` — пользователь БД;
+- `-d chapter10` — имя базы данных.
+
+После подключения появится приглашение вида:
+
+```
+chapter10=#
+```
+
+### Основные команды psql (метакоманды, начинаются с `\`)
+
+| Команда | Что делает |
+|---|---|
+| `\dt` | Список всех таблиц |
+| `\d имя_таблицы` | Структура таблицы (колонки, типы, PK/FK) |
+| `\l` | Список всех баз данных |
+| `\x` | Переключить расширенный вывод (удобно для широких таблиц) |
+| `\q` | Выход из psql |
+| `\?` | Справка по метакомандам |
+| `\h` | Справка по SQL-командам |
+
+### SQL-запросы
+
+Любой SQL выполняется прямо в psql, запрос завершается `;`:
+
+```sql
+-- все таблицы и количество строк в них
+select relname as table, n_live_tup as rows
+from pg_stat_user_tables
+order by n_live_tup desc;
+
+-- содержимое таблиц
+select * from customers;
+select * from authors;
+select * from books;
+select * from orders;
+select * from order_lines;
+select * from accounts;
+
+-- книги вместе с автором (join по FK)
+select b.id, b.title, a.name as author
+from books b
+join authors a on a.id = b.author_id;
+
+-- строки конкретного заказа
+select * from order_lines where order_id = 1;
+```
+
+### Пример сессии
+
+```bash
+$ docker exec -it chapter10-db psql -U app -d chapter10
+
+chapter10=# \dt
+             List of relations
+ Schema |    Name     | Type  | Owner
+--------+-------------+-------+-------
+ public | accounts    | table | app
+ public | authors     | table | app
+ public | books       | table | app
+ public | customers   | table | app
+ public | order_lines | table | app
+ public | orders      | table | app
+
+chapter10=# select * from customers;
+ id |      email      |     name
+----+-----------------+---------------
+  1 | ksenia@example.com | Ksenia
+
+chapter10=# \q
+```
+
+### Полезные приёмы
+
+**Выполнить один запрос, не заходя в psql:**
+
+```bash
+docker exec -it chapter10-db psql -U app -d chapter10 -c "select * from customers;"
+```
+
+**Красивый вывод широких таблиц (расширенный режим):**
+
+```bash
+docker exec -it chapter10-db psql -U app -d chapter10 -c "\x on" -c "select * from orders;"
+```
+
+**Сохранить результат запроса в CSV:**
+
+```bash
+docker exec -it chapter10-db psql -U app -d chapter10 \
+  -c "\copy (select * from customers) to 'customers.csv' with csv header"
+```
+
+Файл появится внутри контейнера; скопировать наружу:
+
+```bash
+docker cp chapter10-db:customers.csv .
+```
+
+### Частые проблемы
+
+| Проблема | Решение |
+|---|---|
+| `No such container` | Контейнер не запущен или другое имя — проверь `docker ps -a` |
+| Контейнер остановлен | `docker start chapter10-db` |
+| `FATAL: database "chapter10" does not exist` | Неверное имя БД — посмотри список: `\l` |
+| Кириллица кракозябрами (Windows) | `chcp 65001` перед подключением — проблема только отображения |
+
 
 ---
 
