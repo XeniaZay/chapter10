@@ -5,10 +5,14 @@ spring:
     password: app
   jpa:
     hibernate:
-      ddl-auto: update   # только для dev! в проде — Flyway (раздел 11)
+      #ddl-auto: update   # только для dev! в проде — Flyway (раздел 11)
+      ddl-auto: validate   # Hibernate ТОЛЬКО проверяет соответствие entity и схемы
     open-in-view: false
+  flyway:
+    enabled: true
 
 logging:
   level:
     org.hibernate.SQL: DEBUG
+    org.flywaydb: INFO
 
