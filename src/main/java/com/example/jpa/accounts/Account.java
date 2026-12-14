@@ -30,6 +30,16 @@ public class Account {
         this.balanceCents += amountCents;
     }
 
+    public void withdraw(long amountCents) {
+        if (amountCents <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        if (balanceCents < amountCents) {
+            throw new IllegalStateException("Insufficient funds");
+        }
+        this.balanceCents -= amountCents;
+    }
+
     public Long getId() { return id; }
     public String getNumber() { return number; }
     public long getBalanceCents() { return balanceCents; }
